@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You Baby🤍</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: black;
+  overflow: hidden;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* 🔥 FIREWORKS BACKGROUND */
+canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* 🌸 FRONT CONTENT */
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2;
+}
+
+/* 💗 PINK ROMANTIC CARD */
+.card {
+  width: 85%;
+  max-width: 850px;
+  padding: 55px;
+  border-radius: 38px;
+  background: linear-gradient(
+    135deg,
+    rgba(255,220,235,0.95),
+    rgba(255,190,215,0.9)
+  );
+  box-shadow:
+    0 0 60px rgba(255,140,190,0.55),
+    inset 0 0 30px rgba(255,255,255,0.5);
+  backdrop-filter: blur(20px);
+  text-align: center;
+  color: #5a0036;
+}
+
+h1, h2 {
+  font-family: 'Playfair Display', serif;
+  color: #7a003f;
+}
+
+h1 { font-size: 3rem; }
+h2 { font-size: 2.2rem; }
+
+p {
+  line-height: 1.8;
+  font-size: 1rem;
+}
+
+button {
+  margin-top: 30px;
+  padding: 15px 40px;
+  border-radius: 40px;
+  border: none;
+  background: linear-gradient(135deg,#ff9bbd,#ff4f94);
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: .4s;
+}
+button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 30px rgba(255,120,180,0.9);
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔥 FIREWORKS -->
+<canvas id="fw"></canvas>
+
+<!-- 🌸 FRONT CONTENT -->
+<div class="page">
+  <div class="card">
+    <h1>Happy New Year, My Love 🎆</h1>
+    <p>
+      While the sky explodes with light,<br>
+      my heart celebrates only one thing — <b>you</b>.
+    </p>
+    <button onclick="burst()">Make it louder 🤍</button>
+  </div>
+</div>
+
+<script>
+/* ================= FIREWORKS ENGINE ================= */
+const canvas = document.getElementById("fw");
+const ctx = canvas.getContext("2d");
+
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+window.onresize = () => {
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+};
+
+let fireworks = [];
+let particles = [];
+
+/* 💥 FIREWORK LAUNCH */
+class Firework {
+  constructor(x, y) {
+    this.x = x;
+    this.y = canvas.height;
+    this.tx = x;
+    this.ty = y;
+    this.speed = 8;
+    this.angle = Math.atan2(y - canvas.height, x - x);
+    this.vx = Math.cos(this.angle) * this.speed;
+    this.vy = Math.sin(this.angle) * this.speed;
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    if (this.y <= this.ty) {
+      explode(this.x, this.y);
+      fireworks.splice(fireworks.indexOf(this), 1);
+    }
+  }
+  draw() {
+    ctx.fillStyle = "white";
+    ctx.fillRect(this.x, this.y, 2, 2);
+  }
+}
+
+/* 💖 EXPLOSION */
+function explode(x, y) {
+  const count = 150; // HEBOH
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 6 + 2;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 100,
+      color: `hsl(${330 + Math.random()*30},100%,70%)` // pink love
+    });
+  }
+}
+
+/* ✨ PARTICLES */
+function updateParticles() {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.05;
+    p.life--;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, 2, 2);
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+}
+
+/* 🎆 AUTO FIREWORKS */
+function launchRandom() {
+  fireworks.push(
+    new Firework(
+      Math.random() * canvas.width,
+      Math.random() * canvas.height * 0.5 + 100
+    )
+  );
+}
+
+/* 💥 BUTTON BURST */
+function burst() {
+  for (let i = 0; i < 8; i++) launchRandom();
+}
+
+/* 🔁 LOOP */
+function animate() {
+  ctx.fillStyle = "rgba(0,0,0,0.2)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  fireworks.forEach(f => { f.update(); f.draw(); });
+  updateParticles();
+
+  requestAnimationFrame(animate);
+}
+
+/* 🚀 START */
+setInterval(launchRandom, 700);
+animate();
+</script>
+
+</body>
+</html>
